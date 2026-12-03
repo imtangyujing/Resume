@@ -6,6 +6,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "build": "node scripts/build.mjs",
+    "images": "node scripts/optimize-images.mjs",
+    "audit": "node scripts/audit.mjs --out .preview/audit/run",
+    "audit:pages": "node scripts/audit.mjs --out .preview/audit/pages --host imtangyujing.cn",
     "import:wechat": "node scripts/import-wechat-links.js",
     "test": "echo \"No tests configured\""
   },
@@ -22,5 +26,18 @@
   "homepage": "https://github.com/imtangyujing/Resume#readme",
   "dependencies": {
     "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/material-symbols-outlined": "^5.3.9",
+    "@fontsource/noto-serif": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.11",
+    "fontkit": "^3.0.0",
+    "fontverter": "^2.1.0",
+    "harfbuzzjs": "^1.6.4",
+    "playwright-core": "^1.55.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^3.4.19"
   }
 }

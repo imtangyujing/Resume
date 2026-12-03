@@ -1,169 +1,81 @@
 # Resume
 
-一个基于纯静态 HTML 的个人简历 / 作品集项目，当前仓库主要用于承载一套高视觉风格的网页简历页面，以及对应的原始简历资料文件。
+个人简历 / 作品集站点，纯静态 HTML，GitHub Pages 发布到 https://imtangyujing.cn 。
 
-一键运行：npm run dev
-文章抓取：npm run import:wechat
+```bash
+npm install
+npm run dev      # 本地预览（带 /api 接口）：http://localhost:8000
+npm run build    # 重新生成 assets/ 下的 CSS、字体、噪点纹理
+```
 
 ## 项目概览
 
-这个项目不是 React、Vue、Next.js 之类的前端工程，而是一个无需构建的静态网站：
-
-- 页面由独立的 HTML 文件组成
-- 样式主要写在各页面内联的 `<style>` 中
-- 交互主要写在各页面内联的 `<script>` 中
-- UI 依赖 CDN 版 Tailwind CSS、Google Fonts 和 Material Symbols
-
-当前页面风格偏艺术化、杂志感和装置感，带有较多动效与视觉表达，适合作为个人品牌展示页的雏形。
+- 页面是独立的 HTML 文件，样式与交互写在各页内联的 `<style>` / `<script>` 里
+- Tailwind CSS 在构建期预编译成 `assets/css/<page>.css`，页面不再加载 CDN 版 Tailwind
+- 字体（Noto Serif、Space Grotesk、Material Symbols 图标子集）全部自托管在 `assets/fonts/`
+- 图片统一为 WebP
+- 线上无后端：页面直接读 `data/*.json`；本地 `npm run dev` 时才会请求 `/api/*`
 
 ## 目录结构
 
 ```text
 .
-├── .editorconfig                   # 跨编辑器统一缩进、编码、换行
-├── .gitattributes                  # 统一 Git 文本换行策略
-├── .gitignore                      # 忽略本地预览和系统杂项
-├── index.html                      # 首页 / Landing Page
-├── works.html                      # 作品集页
-├── experience.html                 # 经历页
-├── about.html                      # 关于页
-├── Image/                          # 本地图片素材
-├── scripts/serve.sh                # 本地预览脚本
-├── 唐榆景-西南财经大学-金融学.pdf      # 原始 PDF 简历
-└── 唐榆景-西南财经大学-金融学 - 2.docx # 原始 Word 简历
+├── index.html / works.html / experience.html / about.html   # 四个页面
+├── Image/                     # 页面用到的插图（WebP）
+├── data/                      # 页面内容与作品卡片数据（JSON）+ 封面图（WebP）
+├── assets/
+│   ├── css/                   # 构建产物：fonts.css + 每页 Tailwind CSS
+│   ├── fonts/                 # 构建产物：自托管字体与图标子集
+│   └── img/                   # 构建产物：noise.svg、favicon.svg
+├── styles/
+│   ├── input.css              # Tailwind 入口
+│   └── tailwind.<page>.cjs    # 每页主题配置（从原内联 tailwind.config 抽出）
+├── scripts/
+│   ├── build.mjs              # 生成 assets/（CSS + 字体 + 图标子集 + 噪点图）
+│   ├── lib/subset-icons.mjs   # Material Symbols 图标子集（显式保留连字输出字形）
+│   ├── optimize-images.mjs    # 引用到的 PNG/JPG → WebP，并改写引用
+│   ├── audit.mjs              # 静态服务器 + Playwright：请求清单、体积、控制台报错、截图
+│   ├── import-wechat-links.js # 批量导入公众号文章
+│   └── serve.sh               # 本地预览脚本
+└── server.js                  # 本地开发用的 Express 服务（提供 /api/*）
 ```
 
 ## 页面说明
 
-### `index.html`
+- `index.html`：首页，含树、落叶、时间轴动效；移动端把作品集 / 经历 / 关于三段并入同一页
+- `works.html`：作品集，折页式 gallery 展示，带左右翻页与分类切换
+- `experience.html`：经历，摊开的书册 / 左右翻页叙事
+- `about.html`：个人介绍、肖像、联系方式
 
-- 项目首页
-- 承担整体视觉基调展示
-- 包含树、落叶、时间轴、页面跳转等动效
-
-### `works.html`
-
-- 作品集展示页
-- 当前是偏 editorial / gallery 风格的折页式展示布局
-- 带有左右翻页、分类切换等交互
-
-### `experience.html`
-
-- 经历展示页
-- 当前采用摊开的书册 / 左右翻页叙事方式
-- 适合展示教育、实习、项目、社团或内容创作经历
-
-### `about.html`
-
-- 个人介绍页
-- 当前包含肖像图、简介、联系方式等内容模块
-
-## 如何开始
-
-### 克隆仓库
+## 本地预览
 
 ```bash
-git clone https://github.com/imtangyujing/Resume.git
-cd Resume
-```
-
-### 查看当前分支状态
-
-```bash
-git status
-```
-
-### 拉取最新代码
-
-```bash
-git pull origin main
-```
-
-## 如何预览
-
-首页、经历页和关于页仍然可以直接作为静态 HTML 预览。
-
-作品集页 `works.html` 现在带有一个轻量后端接口，所以如果想完整查看作品卡片跳转和动态指标，建议启动本地 Node 服务。
-
-直接用浏览器打开任意 HTML 文件即可，例如：
-
-```bash
-open /Users/jay/Documents/Dev/Resume/index.html
-```
-
-如果想用完整服务方式预览，在仓库根目录运行：
-
-```bash
-npm install
-npm run dev
-```
-
-或者使用仓库内置脚本：
-
-```bash
-bash scripts/serve.sh
-```
-
-指定端口：
-
-```bash
+npm run dev            # http://localhost:8000
+bash scripts/serve.sh  # 同上
 bash scripts/serve.sh 9000
 ```
 
-然后访问：
+直接双击 HTML 也能看，但 `works.html` 的卡片数据依赖 `data/portfolio-cards.json` 的相对路径请求，建议用本地服务预览。
 
-```text
-http://localhost:8000
-```
+### `/api/*` 与静态回退
 
-### `works.html` 后端说明
+页面里的数据加载函数会先判断主机名：
 
-- 接口地址：`/api/portfolio/cards`
-- 数据配置文件：[data/portfolio-sources.json](/Users/lzw/Documents/Resume/data/portfolio-sources.json)
-- 服务入口：[server.js](/Users/lzw/Documents/Resume/server.js)
+- `localhost` / `127.0.0.1` / `::1`：先请求 `/api/*`，失败再回退到 `data/*.json`
+- 其他主机（线上）：直接请求 `data/*.json`，不再发出必然 404 的 `/api` 请求
 
-当前卡片已经支持：
+接口说明：
 
-- 点击整张卡片跳转到公众号、小红书或其他外部平台链接
-- 由后端统一返回卡片数据
-- 在卡片底部原有位置显示动态指标文案
-
-当前支持的数据源类型：
-
-- `manual`：手动维护指标与跳转链接
-- `json`：从外部 JSON 接口读取实时数据，适合后续接你自己的采集服务
-
-说明：
-
-- 微信公众号和小红书的公开实时数据接口限制较多
-- 目前仓库先把“页面展示 + 后端取数结构 + 可配置外链”搭好
-- 后续只需要补真实链接和具体数据源，不需要重写页面结构
+- `/api/portfolio/cards`：数据源 `data/portfolio-sources.json`，入口 `server.js`
+- 支持 `manual`（手动维护指标与外链）与 `json`（从外部 JSON 接口取实时数据）两种数据源
+- 微信公众号、小红书的公开实时数据接口限制较多，目前是"页面展示 + 取数结构 + 可配置外链"先搭好
 
 ### 批量导入公众号文章
 
-如果你不想手动一篇篇把公众号链接粘进 JSON，现在可以直接走批量导入脚本：
+1. 把公众号链接逐行写进 `data/wechat-links.txt`
+2. 运行 `npm run import:wechat`
 
-1. 把公众号链接逐行写进 [data/wechat-links.txt](/Users/lzw/Documents/Resume/data/wechat-links.txt)
-2. 在仓库根目录运行：
-
-```bash
-npm run import:wechat
-```
-
-脚本会自动：
-
-- 抓取文章标题
-- 尝试抓取封面图
-- 生成或更新对应的 `Portfolio` 卡片
-- 写回 [data/portfolio-sources.json](/Users/lzw/Documents/Resume/data/portfolio-sources.json)
-
-默认行为：
-
-- 新导入的文章会排在前面
-- 如果链接已经存在，会更新那张卡，而不是重复新增
-- 左下角指标默认会写成“阅读量”
-
-可选参数：
+脚本会抓取标题、尝试抓封面图，生成或更新 `Portfolio` 卡片并写回 `data/portfolio-sources.json`。新卡片排在前面；已存在的链接会更新而不是重复新增；左下角指标默认写成"阅读量"。
 
 ```bash
 node scripts/import-wechat-links.js --dry-run
@@ -171,75 +83,46 @@ node scripts/import-wechat-links.js --append
 node scripts/import-wechat-links.js --file data/wechat-links.txt
 ```
 
+## 构建与性能
+
+`assets/` 下的文件是构建产物，改了页面或主题配置后要重新跑：
+
+```bash
+npm run build
+```
+
+它会做三件事：
+
+1. 按 `styles/tailwind.<page>.cjs` 预编译每页的 Tailwind CSS（含 forms、container-queries 插件）
+2. 复制 Noto Serif / Space Grotesk 的 latin 子集，并生成 `assets/css/fonts.css`
+3. 从 Material Symbols 里抽取页面实际用到的图标，生成几 KB 的图标子集
+
+图标子集用 `scripts/lib/subset-icons.mjs`：Material Symbols 的图标连字在 `rlig` / `rclt` 特性里，默认的 GSUB 字形闭包会把整套 6000+ 图标都带上（1.3 MB），所以这里显式保留"字母 + 连字输出字形"并关闭闭包。**新增图标时**，在 `scripts/build.mjs` 的 `BASE_ICONS` 里补一行再跑 `npm run build`，否则页面上会显示成文字。
+
+图片优化（一次性迁移用，之后新增图片也可以再跑）：
+
+```bash
+npm run images                 # 转换并改写引用，保留原图
+node scripts/optimize-images.mjs --prune   # 转换后删除原图（原图仍在 git 历史里）
+```
+
+验收脚本（自带静态服务器，模拟 GitHub Pages 的无后端环境）：
+
+```bash
+npm run audit          # 本地路径
+npm run audit:pages    # 用线上域名访问，验证不走 /api 的那条路径
+```
+
+它会输出每个页面的请求清单、传输体积、控制台报错、失败请求，并保存整页截图到 `.preview/audit/`。
+
 ## 协作约定
 
-- 默认主分支是 `main`
-- 文本文件统一使用 UTF-8 和 LF 换行
-- 图片、PDF、DOCX 按互进制文件处理，避免换行污染
-- 本地预览目录 `.preview/`、系统文件 `.DS_Store`、工具目录 `.claude/` 不纳入版本控制
-- 提交前先运行 `git status`，确认没有误提交本地临时文件
+- 默认主分支 `main`，GitHub Pages 直接发布仓库根目录
+- 文本文件统一 UTF-8 + LF；图片等二进制文件不做换行处理
+- `.preview/`、`.claude/`、`node_modules/`、系统文件不纳入版本控制
+- 提交前跑 `git status`，确认没有误提交本地临时文件
+- 改动页面样式或新增图标后，记得跑 `npm run build` 并把 `assets/` 一起提交
 
-## 掦荐的多人/多端工作流
+## 已知问题
 
-### 开始工作前
-
-```bash
-git pull origin main
-git status
-```
-
-### 修改后提交
-
-```bash
-git add .
-git commit -m "Your change summary"
-git push origin main
-```
-
-### 切分支开发
-
-如果后续改动开始变多，建议改成分支工作流：
-
-```bash
-git checkout -b feat/update-experience-page
-```
-
-完成后推送：
-
-```bash
-git push -u origin feat/update-experience-page
-```
-
-## 当前现状
-
-仓库已经具备较完整的视觉页面和基础交互，但内容层面仍处于“模板 / 半成品”状态，主要体现在：
-
-- 页面中的人物设定、经历描述、作品内容存在明显的模板化或占位内容
-- 网页内容与仓库中的真实简历资料（PDF / DOCX）目前并不完全一致
-- 页面之间有统一视觉语言，但文案与信息架构还没有完全回填为真实简历内容
-
-换句话说，这个仓库当前更像是“个人简历网站的视觉原型 + 内容待替换版本”，而不是已经完成最终交付的正式站点。
-
-## 建议的下一步
-
-- 将 `about.html`、`experience.html`、`works.html` 中的占位内容替换为真实个人信息
-- 统一姓名、教育背景、经历、联系方式等基础资料
-- 重新梳理作品集页的内容结构，决定是否保留当前偏艺术化的展示方式
-- 视需要提取公共样式和脚本，减少多页面重复代码
-- 增加一个简单的本地预览说明或部署说明，便于后续维护
-
-## 技术特点
-
-- 纯静态 HTML，多页面结构
-- 通过 CDN 引入 Tailwind CSS
-- 页面级内联 CSS 和 JavaScript
-- 本地图片资源 + 外部字体资源混合使用
-- 轻量 Node/Express 服务用于作品集页接口
-- 无前端打包流程
-
-## 备注
-
-如果后续要把这个项目继续做成可长期维护的正式个人站，推荐优先完成两件事：
-
-1. 先把内容全部替换为真实简历信息
-2. 再决定是否要升级为带组件化结构的前端工程
+- `data/portfolio-cards.json` 里有一张卡片的 `imageUrl` 指向 `lh3.googleusercontent.com` 的旧链接，该地址当前返回 400，线上会显示裂图，需要换成新的图片地址
